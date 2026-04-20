@@ -2,6 +2,7 @@ import { showToast } from '../utils/toast.js';
 import { setLoading, resetLoading } from '../utils/button-loading.js';
 
 let selectedActivityId = null;
+let isDetailPanelOpen = false;
 
 const activityData = {
   'act-001': {
@@ -633,12 +634,17 @@ function initActivityCards() {
 }
 
 function selectActivity(card, activityId) {
-  document.querySelectorAll('.timeline-card').forEach((c) => {
+  const allCards = document.querySelectorAll('.timeline-card');
+  allCards.forEach((c) => {
     c.classList.remove('selected');
   });
 
-  card.classList.add('selected');
+  if (card) {
+    card.classList.add('selected');
+  }
+
   selectedActivityId = activityId;
+  isDetailPanelOpen = true;
 
   const detailPanel = document.getElementById('detailPanel');
   if (detailPanel) {
@@ -835,26 +841,33 @@ function initDetailPanel() {
 
   if (closePanel) {
     closePanel.addEventListener('click', () => {
-      document.querySelectorAll('.timeline-card').forEach((c) => {
-        c.classList.remove('selected');
-      });
-      selectedActivityId = null;
-
-      const detailPanel = document.getElementById('detailPanel');
-      if (detailPanel) {
-        detailPanel.classList.remove('open');
-      }
-
-      const detailContent = document.getElementById('detailContent');
-      if (detailContent) {
-        detailContent.innerHTML = `
-          <div class="text-center py-5 text-muted">
-            <i class="fas fa-mouse-pointer fa-3x mb-3"></i>
-            <p class="mb-0">Click on any activity to view details</p>
-          </div>
-        `;
-      }
+      clearSelectedState();
     });
+  }
+}
+
+function clearSelectedState() {
+  const allCards = document.querySelectorAll('.timeline-card');
+  allCards.forEach((c) => {
+    c.classList.remove('selected');
+  });
+
+  selectedActivityId = null;
+  isDetailPanelOpen = false;
+
+  const detailPanel = document.getElementById('detailPanel');
+  if (detailPanel) {
+    detailPanel.classList.remove('open');
+  }
+
+  const detailContent = document.getElementById('detailContent');
+  if (detailContent) {
+    detailContent.innerHTML = `
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-mouse-pointer fa-3x mb-3"></i>
+        <p class="mb-0">Click on any activity to view details</p>
+      </div>
+    `;
   }
 }
 
@@ -885,11 +898,26 @@ function initButtons() {
 
   if (exportBtn) {
     exportBtn.addEventListener('click', function () {
-      setLoading(this, 'Exporting...');
+      const btn = this;
+      
+      setLoading(btn, 'Exporting...');
+      btn.classList.add('btn-primary');
+      btn.classList.remove('btn-outline-secondary');
 
       setTimeout(() => {
-        exportTimelineData();
-        resetLoading(this, '<i class="fas fa-check me-1"></i>Exported!');
+        const exportCount = exportTimelineData();
+        
+        resetLoading(btn, '<i class="fas fa-check me-1"></i>Exported!');
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-success');
+        
+        showToast(`Successfully exported ${exportCount} activity records`, 'success');
+
+        setTimeout(() => {
+          btn.classList.remove('btn-success');
+          btn.classList.add('btn-outline-secondary');
+          btn.innerHTML = '<i class="fas fa-download me-1"></i>Export';
+        }, 3000);
       }, 1500);
     });
   }
@@ -948,7 +976,7 @@ function exportTimelineData() {
 
   if (data.length === 0) {
     showToast('No data to export', 'warning');
-    return;
+    return 0;
   }
 
   const headers = Object.keys(data[0]);
@@ -965,7 +993,7 @@ function exportTimelineData() {
   a.click();
   window.URL.revokeObjectURL(url);
 
-  showToast(`Exported ${data.length} records`, 'success');
+  return data.length;
 }
 
 if (document.readyState === 'loading') {
