@@ -1,6 +1,8 @@
 import { showToast } from '../utils/toast.js';
 import { setLoading, resetLoading } from '../utils/button-loading.js';
 
+let selectedActivityId = null;
+
 const activityData = {
   'act-001': {
     id: 'act-001',
@@ -15,7 +17,8 @@ const activityData = {
     ip: '192.168.1.100',
     location: 'Unknown',
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-    description: 'Multiple failed login attempts detected. Account may be under brute force attack.',
+    description:
+      'Multiple failed login attempts detected. Account may be under brute force attack.',
     details: {
       'Failed Attempts': '15 attempts in 10 minutes',
       'Target Account': 'admin@example.com',
@@ -44,7 +47,7 @@ const activityData = {
     userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
     description: 'Changed profile picture and updated bio information.',
     details: {
-      'Action': 'Profile Update',
+      Action: 'Profile Update',
       'Fields Modified': 'Profile Picture, Bio',
       'Previous Bio': 'Software Developer',
       'New Bio': 'Senior Software Developer with 5+ years of experience',
@@ -52,7 +55,11 @@ const activityData = {
     },
     changes: [
       { field: 'Profile Picture', old: 'Default Avatar', new: 'Custom Image' },
-      { field: 'Bio', old: 'Software Developer', new: 'Senior Software Developer with 5+ years of experience' }
+      {
+        field: 'Bio',
+        old: 'Software Developer',
+        new: 'Senior Software Developer with 5+ years of experience'
+      }
     ],
     relatedActivities: []
   },
@@ -74,7 +81,7 @@ const activityData = {
       'Backup Type': 'Full Backup',
       'Backup Size': '2.4 GB',
       'Files Backed Up': '12,458',
-      'Duration': '45 minutes',
+      Duration: '45 minutes',
       'Start Time': '2024-01-15 15:45:00',
       'End Time': '2024-01-15 16:30:00',
       'Storage Location': 'AWS S3 - bucket-backup-prod',
@@ -100,8 +107,8 @@ const activityData = {
     description: 'Premium Plan Subscription purchase completed.',
     details: {
       'Order ID': '#12345',
-      'Plan': 'Premium Plan (Annual)',
-      'Amount': '$299.00',
+      Plan: 'Premium Plan (Annual)',
+      Amount: '$299.00',
       'Payment Method': 'Credit Card (Visa ending in 4242)',
       'Billing Address': '123 Main St, Los Angeles, CA 90001',
       'Next Billing Date': '2025-01-15',
@@ -131,7 +138,7 @@ const activityData = {
       'Client Name': 'External Integration Partner',
       'Current Requests': '8,500',
       'Rate Limit': '10,000 requests/hour',
-      'Utilization': '85%',
+      Utilization: '85%',
       'Time Window': 'Current hour',
       'Warning Threshold': '80%',
       'Blocking Threshold': '100%'
@@ -155,7 +162,7 @@ const activityData = {
     userAgent: 'N/A',
     description: 'System milestone achieved - 1000 registered users.',
     details: {
-      'Milestone': '1,000 Registered Users',
+      Milestone: '1,000 Registered Users',
       'Date Achieved': '2024-01-14',
       'Total Users': '1,000',
       'Active Users': '856',
@@ -179,9 +186,9 @@ const activityData = {
     userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36',
     description: 'Commented on Sales Report Q4 document.',
     details: {
-      'Document': 'Sales Report Q4',
+      Document: 'Sales Report Q4',
       'Document ID': 'DOC-2024-001',
-      'Comment': '"Great work on the Q4 report! The revenue growth is impressive."',
+      Comment: '"Great work on the Q4 report! The revenue growth is impressive."',
       'Comment Time': '2024-01-14 14:15:00',
       'Mentioned Users': 'None'
     },
@@ -230,8 +237,8 @@ const activityData = {
     description: 'Changed email server settings and updated rate limits.',
     details: {
       'Admin User': 'John Doe (Admin)',
-      'Action': 'Configuration Change',
-      'Module': 'Email Settings',
+      Action: 'Configuration Change',
+      Module: 'Email Settings',
       'Change Reason': 'Migration to new email service provider',
       'Approval Required': 'No (Admin level)',
       'Rollback Available': 'Yes'
@@ -298,7 +305,7 @@ const activityData = {
       'Maintenance Window': '02:00 - 02:30 AM',
       'Start Time': '2024-01-11 02:00:00',
       'End Time': '2024-01-11 02:25:00',
-      'Downtime': '25 minutes',
+      Downtime: '25 minutes',
       'Backup Completed': 'Yes (before update)',
       'Rollback Available': 'Yes'
     },
@@ -324,10 +331,10 @@ const activityData = {
     description: 'Auto-payment received for Enterprise Plan subscription.',
     details: {
       'Invoice ID': 'INV-2024-0156',
-      'Customer': 'Acme Corporation',
+      Customer: 'Acme Corporation',
       'Contact Email': 'billing@acmecorp.com',
-      'Plan': 'Enterprise Plan - Monthly',
-      'Amount': '$1,250.00',
+      Plan: 'Enterprise Plan - Monthly',
+      Amount: '$1,250.00',
       'Payment Method': 'Auto-Pay (Credit Card)',
       'Transaction ID': 'TXN-2024-001456',
       'Payment Gateway': 'Stripe',
@@ -341,8 +348,6 @@ const activityData = {
 };
 
 export function initializeTimeline() {
-  let selectedActivityId = null;
-
   initQuickFilters();
   initAdvancedFilters();
   initGroupToggles();
@@ -654,35 +659,39 @@ function showActivityDetail(activityId) {
     return;
   }
 
-  const statusBadgeClass = {
-    success: 'bg-success',
-    warning: 'bg-warning',
-    error: 'bg-danger',
-    info: 'bg-info'
-  }[data.status] || 'bg-secondary';
+  const statusBadgeClass =
+    {
+      success: 'bg-success',
+      warning: 'bg-warning',
+      error: 'bg-danger',
+      info: 'bg-info'
+    }[data.status] || 'bg-secondary';
 
-  const severityBadgeClass = {
-    critical: 'bg-danger',
-    high: 'bg-warning',
-    medium: 'bg-primary',
-    low: 'bg-success',
-    info: 'bg-info'
-  }[data.severity] || 'bg-secondary';
+  const severityBadgeClass =
+    {
+      critical: 'bg-danger',
+      high: 'bg-warning',
+      medium: 'bg-primary',
+      low: 'bg-success',
+      info: 'bg-info'
+    }[data.severity] || 'bg-secondary';
 
-  const statusText = {
-    success: 'Success',
-    warning: 'Warning',
-    error: 'Failed',
-    info: 'Info'
-  }[data.status] || 'Unknown';
+  const statusText =
+    {
+      success: 'Success',
+      warning: 'Warning',
+      error: 'Failed',
+      info: 'Info'
+    }[data.status] || 'Unknown';
 
-  const severityText = {
-    critical: 'Critical',
-    high: 'High',
-    medium: 'Medium',
-    low: 'Low',
-    info: 'Info'
-  }[data.severity] || 'Unknown';
+  const severityText =
+    {
+      critical: 'Critical',
+      high: 'High',
+      medium: 'Medium',
+      low: 'Low',
+      info: 'Info'
+    }[data.severity] || 'Unknown';
 
   let detailsHtml = '';
   for (const [key, value] of Object.entries(data.details)) {
