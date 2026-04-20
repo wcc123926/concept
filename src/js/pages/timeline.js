@@ -640,6 +640,11 @@ function selectActivity(card, activityId) {
   card.classList.add('selected');
   selectedActivityId = activityId;
 
+  const detailPanel = document.getElementById('detailPanel');
+  if (detailPanel) {
+    detailPanel.classList.add('open');
+  }
+
   showActivityDetail(activityId);
 }
 
@@ -834,6 +839,11 @@ function initDetailPanel() {
         c.classList.remove('selected');
       });
       selectedActivityId = null;
+
+      const detailPanel = document.getElementById('detailPanel');
+      if (detailPanel) {
+        detailPanel.classList.remove('open');
+      }
 
       const detailContent = document.getElementById('detailContent');
       if (detailContent) {
